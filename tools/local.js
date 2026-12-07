@@ -16,7 +16,7 @@ const OUT = path.join(__dirname, '..', 'local-data');
 const DATA = path.join(OUT, 'sheets.json');
 
 function curl(url) {
-  const args = ['-sSL', '--max-time', '40', '-A', 'cooling-radar/1.0', '-w', '\n%{http_code}', url];
+  const args = ['-sSL', '--max-time', '40', '-A', 'paper-radar/1.0', '-w', '\n%{http_code}', url];
   try {
     const buf = execFileSync('curl', args, { maxBuffer: 64 * 1024 * 1024 });
     const text = buf.toString('utf8');
