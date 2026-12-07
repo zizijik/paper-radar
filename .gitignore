@@ -1,0 +1,9 @@
+# 허용한 것만 올린다. 개인 자료(추천 이력, 아카이브, 기록, 대조 결과)가 섞이지 않게 한다.
+/*
+!/.gitignore
+!/.gitattributes
+!/README.md
+!/src/
+!/test/
+!/tools/
+!/weekly.cmd

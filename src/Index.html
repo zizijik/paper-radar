@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<base target="_blank">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --bg: #eef2f5; --sheet: #fff; --ink: #132330; --muted: #55697a; --line: #d3dde5;
+    --cool: #0b64a0; --hot: #c8443c; --copper: #a9672f; --ok: #1f7a54;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); line-height: 1.65; font-size: 15px;
+    font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; word-break: keep-all; overflow-wrap: anywhere; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 60px; }
+  header { padding: 28px 0 0; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+  .scale { height: 5px; margin: 10px 0 0; background: linear-gradient(90deg, var(--cool), #6fb3c9 35%, #e9c46a 68%, var(--hot)); }
+  nav { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 14px 0 20px; overflow-x: auto; }
+  nav button { background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; color: var(--muted);
+    font: inherit; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  nav button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--cool); }
+  :focus-visible { outline: 3px solid var(--cool); outline-offset: 2px; }
+  a { color: var(--cool); }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0 0 16px; color: var(--muted); }
+  .meta b { color: var(--ink); font-variant-numeric: tabular-nums; }
+  .notice { border-left: 4px solid var(--cool); background: var(--sheet); padding: 10px 14px; margin: 0 0 16px; }
+  .notice.bad { border-color: var(--hot); }
+  article { background: var(--sheet); border: 1px solid var(--line); border-radius: 16px; padding: 20px;
+    margin-bottom: 16px; box-shadow: 0 6px 20px -8px rgba(20, 30, 38, .12); }
+  h2 { margin: 0; font-size: 19px; line-height: 1.45; letter-spacing: -0.01em; }
+  .en { margin: 4px 0 0; color: var(--muted); font-size: 13.5px; }
+  .src { margin: 8px 0 0; font-size: 13.5px; }
+  .badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; padding: 0; list-style: none; font-size: 12.5px; }
+  .badges li { border: 1px solid var(--line); border-radius: 3px; padding: 1px 8px; font-variant-numeric: tabular-nums; }
+  .badges .free { border-color: var(--ok); color: var(--ok); font-weight: 600; }
+  .badges .tag { background: #e4eef5; border-color: #e4eef5; }
+  h3 { margin: 12px 0 2px; font-size: 14px; }
+  p { margin: 0; max-width: 72ch; white-space: pre-line; }
+  ul.points { margin: 0; padding-left: 18px; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; color: var(--cool); font-weight: 600; }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 14px; }
+  figure { --accent: #276a82; --accent-soft: #e4eef1; --copper: #a85d2e; --copper-soft: #f3e5d8; --surface: #fff;
+    --text-faint: #8695a1; --danger: #b0402b; position: relative; margin: -20px -20px 18px; padding: 16px 24px 24px;
+    display: flex; align-items: center; gap: 28px; border-radius: 15px 15px 0 0; border-bottom: 1px solid var(--line);
+    background: linear-gradient(135deg, var(--accent-soft) 0%, #edf1f4 60%); }
+  figure svg { width: 170px; height: 170px; flex: none; }
+  figure ul { list-style: none; margin: 0; padding: 0; color: #5c6b78; font-size: 14px; }
+  figure li { position: relative; padding-left: 18px; margin: 8px 0; }
+  figure li::before { content: ""; position: absolute; left: 0; top: .55em; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  figure li:nth-child(2)::before { background: var(--copper); }
+  figure li:nth-child(3)::before { background: var(--text-faint); }
+  figure .result { margin: 12px 0 0; font-size: 16px; font-weight: 700; color: var(--danger); }
+  figcaption { position: absolute; right: 12px; bottom: 4px; color: var(--text-faint); font-size: 11px; }
+  input, select, textarea, .btn { font: inherit; color: var(--ink); border: 1px solid var(--line); border-radius: 4px;
+    background: var(--sheet); padding: 7px 10px; }
+  .btn { cursor: pointer; font-weight: 600; }
+  .btn.primary { background: var(--cool); border-color: var(--cool); color: #fff; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .filters input[type=search] { flex: 1 1 220px; }
+  .filters label { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+  .memo { display: grid; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .memo textarea { min-height: 70px; resize: vertical; }
+  .week { background: none; border: 0; padding: 0; margin-bottom: 8px; }
+  .week > summary { background: var(--sheet); border: 1px solid var(--line); padding: 12px 16px; margin-bottom: 12px; color: var(--ink); }
+  form.settings { background: var(--sheet); border: 1px solid var(--line); padding: 20px; max-width: 620px; display: grid; gap: 18px; }
+  fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 6px; }
+  legend { font-weight: 700; padding: 0; margin-bottom: 6px; }
+  .hint { color: var(--muted); font-size: 13px; }
+  #toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: #fff;
+    padding: 9px 16px; border-radius: 4px; max-width: 90vw; }
+  #toast:empty { display: none; }
+  @media (max-width: 760px) { .wrap { padding: 0 12px 40px; } figure { gap: 12px; padding-inline: 14px; } figure svg { width: 120px; height: 120px; } }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>냉각 논문 레이더</h1>
+    <div class="scale" aria-hidden="true"></div>
+  </header>
+  <nav role="tablist" id="tabs"></nav>
+  <main id="main"><p>불러오는 중입니다.</p></main>
+</div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+var TABS = [['now', '이번 주 추천'], ['past', '지난 추천'], ['archive', '내 아카이브'], ['settings', '설정']];
+var WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
+var S = null;
+var tab = 'now';
+var filter = { q: '', topic: '', year: '', since: '', sort: 'added' };
+
+function call(name) {
+  var args = Array.prototype.slice.call(arguments, 1);
+  return new Promise(function (ok, fail) {
+    var runner = google.script.run.withSuccessHandler(ok).withFailureHandler(fail);
+    runner[name].apply(runner, args);
+  });
+}
+
+// 데이터는 항상 textContent로 넣는다 (외부 논문 정보는 신뢰하지 않는다).
+function h(tag, attrs) {
+  var el = document.createElement(tag);
+  Object.keys(attrs || {}).forEach(function (k) {
+    if (k.slice(0, 2) === 'on') el.addEventListener(k.slice(2), attrs[k]);
+    else if (attrs[k] !== null && attrs[k] !== false) el.setAttribute(k, attrs[k] === true ? '' : attrs[k]);
+  });
+  for (var i = 2; i < arguments.length; i++) {
+    [].concat(arguments[i]).forEach(function (c) {
+      if (c !== null && c !== undefined && c !== false) el.append(c.nodeType ? c : String(c));
+    });
+  }
+  return el;
+}
+
+function link(url, label) {
+  return /^https?:\/\//i.test(url || '') ? h('a', { href: url, rel: 'noopener noreferrer' }, label) : null;
+}
+
+function when(iso) {
+  return iso ? new Date(iso).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' }) : '없음';
+}
+
+var toastTimer;
+function toast(msg) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { t.textContent = ''; }, 5000);
+}
+function fail(e) { toast('저장하지 못했습니다: ' + (e && e.message ? e.message : e)); }
+
+/* ---------- 개념도 ---------- */
+// 이전 버전의 일러스트를 그대로 쓴다. 아래 문자열은 고정 값이며 논문 데이터는 섞지 않는다.
+function repeat(list, draw) { return list.map(function (v) { return draw(v); }).join(''); }
+var CU_FILL = 'fill="var(--copper-soft)" stroke="var(--copper)" stroke-width="1.3"';
+var PLATE = 'fill="var(--surface)" stroke="var(--accent)" stroke-width="2.3"';
+function box(x, y, w, h_, rx, attr) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h_ + '" rx="' + rx + '" ' + attr + '/>'; }
+function rings(color, list) {
+  return '<g fill="none" stroke="' + color + '" stroke-width="1.4" opacity="0.85">' +
+    repeat(list, function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"/>'; }) + '</g>';
+}
+function dots(color, list) {
+  return '<g fill="' + color + '">' + repeat(list, function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="' + c[2] + '"/>'; }) + '</g>';
+}
+function path(d, color, width, extra) {
+  return '<path d="' + d + '" fill="none" stroke="' + color + '" stroke-width="' + width + '" stroke-linecap="round" ' + (extra || '') + '/>';
+}
+function hex(x, y) {
+  return '<polygon points="' + [[x, y - 11], [x + 10, y - 5], [x + 10, y + 7], [x, y + 13], [x - 10, y + 7], [x - 10, y - 5]].join(' ') + '"/>';
+}
+function tank(liquid, line) {
+  return box(8, 18, 132, 112, 6, 'fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="4 3"') +
+    '<path d="M8 44 Q26 36 44 44 T80 44 T116 44 T140 44 V130 H8 Z" fill="' + liquid + '" opacity="0.85"/>' +
+    path('M8 44 Q26 36 44 44 T80 44 T116 44 T140 44', line, 2);
+}
+var WAVES = repeat([42, 66, 90, 114], function (y) {
+  return path('M60 ' + y + ' Q74 ' + (y - 6) + ' 88 ' + y, 'var(--accent)', 1.6, 'stroke-dasharray="2 3"');
+});
+
+var ART = {
+  battery_pcm_foam: '<g opacity="0.7">' + dots('var(--copper)', [[22, 30, 3], [38, 20, 3], [20, 60, 3], [108, 26, 3], [122, 46, 3],
+    [112, 116, 3], [24, 112, 3], [40, 128, 3], [120, 90, 3]]) + '</g><g ' + CU_FILL + '><ellipse cx="30" cy="90" rx="6" ry="4"/>' +
+    '<ellipse cx="112" cy="70" rx="6" ry="4"/><ellipse cx="32" cy="44" rx="6" ry="4"/></g>' +
+    box(56, 14, 36, 120, 15, PLATE) + box(64, 4, 20, 12, 2, 'fill="var(--accent)"') + WAVES,
+  battery_pcm_nano: repeat([16, 42, 68, 94, 120], function (x) { return box(x, 24, 16, 100, 7, PLATE); }) +
+    path('M10 46 Q24 36 24 46 T56 46 T88 46 T120 46 T142 46', 'var(--copper)', 2.3) +
+    path('M10 102 Q24 112 24 102 T56 102 T88 102 T120 102 T142 102', 'var(--copper)', 2.3) +
+    dots('var(--danger)', [[24, 74, 2], [50, 66, 2], [76, 80, 2], [102, 70, 2], [128, 76, 2]]),
+  battery_pcm_graphene: box(14, 20, 120, 98, 8, PLATE) + box(14, 108, 120, 10, 3, 'fill="var(--text-faint)" opacity="0.55"') +
+    path('M24 40 l14 -3 M24 52 l16 2 M24 64 l13 -4 M24 76 l15 3 M24 88 l14 -3 M60 36 l14 -3 M62 50 l15 3 M58 64 l16 -4 ' +
+      'M62 78 l13 3 M60 92 l15 -3 M96 40 l14 3 M98 54 l13 -4 M96 68 l15 3 M98 82 l14 -3 M96 96 l13 3', 'var(--copper)', 1.4) +
+    path('M14 30 Q74 24 134 30', 'var(--accent)', 2, 'stroke-dasharray="2 3"') +
+    path('M40 14 l-3 -10 M40 4 l-3 3 M40 4 l3 4 M74 12 l-3 -10 M74 2 l-3 3 M74 2 l3 4 M108 14 l-3 -10 M108 4 l-3 3 M108 4 l3 4', 'var(--danger)', 1.6),
+  battery_immersion: tank('var(--accent-soft)', 'var(--accent)') + repeat([24, 48, 72, 96, 120], function (x) {
+    return box(x, 58, 14, 30, 4, 'fill="var(--surface)" stroke="var(--copper)" stroke-width="2"') + path('M' + (x + 5) + ' 58 V30', 'var(--text-faint)', 1.6);
+  }),
+  battery_immersion_oil: tank('var(--copper-soft)', 'var(--copper)') +
+    repeat([[34, 76], [58, 88], [82, 76], [106, 88], [122, 70]], function (c) {
+      return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="9" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.2"/>';
+    }) + path('M136 100 q10 -4 10 -16 q0 -12 -10 -16 M136 68 l-4 -3 M136 68 l-1 5', 'var(--danger)', 1.8),
+  battery_liquid_plate: repeat([18, 48, 78, 108], function (x) {
+    return box(x, 16, 24, 76, 8, PLATE) + box(x + 7, 8, 10, 9, 2, 'fill="var(--accent)"') +
+      path('M' + (x + 12) + ' 80 v20 m-4 -6 l4 6 4 -6', 'var(--danger)', 1.8);
+  }) + box(10, 104, 130, 34, 5, CU_FILL) + path('M16 121 Q30 110 44 121 T72 121 T100 121 T128 121 l8 0 m-6 -4 l6 4 -6 4', 'var(--accent)', 3),
+  tim_liquidmetal: box(8, 10, 132, 18, 3, PLATE) + box(8, 120, 132, 18, 3, PLATE) + box(10, 30, 128, 88, 0, 'fill="var(--accent-soft)" opacity="0.7"') +
+    path(repeat([22, 38, 54, 70, 86, 102, 118, 134], function (x) { return 'M' + x + ' 30 V118 '; }), 'var(--copper)', 2),
+  tim_bn_liquidmetal: box(8, 8, 132, 18, 3, PLATE) + box(8, 122, 132, 18, 3, PLATE) +
+    '<path d="M10 30 Q74 24 138 30 Q142 78 138 118 Q74 124 10 118 Q6 78 10 30 Z" fill="var(--accent-soft)" opacity="0.6" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="3 3"/>' +
+    '<g ' + CU_FILL + '>' + hex(40, 56) + hex(76, 48) + hex(112, 62) + hex(56, 90) + hex(98, 96) + '</g>' +
+    '<g fill="var(--text-faint)" opacity="0.9"><ellipse cx="34" cy="98" rx="5" ry="3.5"/><ellipse cx="78" cy="68" rx="5.5" ry="4"/><ellipse cx="116" cy="90" rx="5" ry="3.5"/></g>',
+  tim_composite: box(8, 8, 132, 22, 3, PLATE) + box(8, 112, 132, 26, 3, PLATE) + '<g ' + CU_FILL + '>' +
+    hex(26, 57) + hex(52, 53) + hex(78, 61) + hex(104, 53) + hex(128, 61) + hex(39, 79) + hex(91, 79) + '</g>' +
+    path('M74 30 V46 M74 94 V112', 'var(--danger)', 2),
+  boiling_wettability: box(8, 116, 66, 10, 2, PLATE) + box(74, 116, 66, 10, 2, 'fill="var(--surface)" stroke="var(--copper)" stroke-width="2.3"') +
+    dots('var(--accent)', [[20, 121, 1.5], [32, 121, 1.5], [44, 121, 1.5], [56, 121, 1.5], [66, 121, 1.5]]) +
+    dots('var(--copper)', [[86, 119, 3], [102, 119, 3.6], [118, 119, 2.6], [132, 119, 3.2]]) +
+    rings('var(--accent)', [[18, 90, 3.5], [34, 70, 3], [50, 50, 4]]) + rings('var(--copper)', [[92, 86, 5], [112, 62, 6], [128, 38, 4.5]]),
+  boiling_downward: box(8, 16, 132, 10, 2, PLATE) + dots('var(--accent)', [[20, 21, 1.5], [32, 21, 1.5], [44, 21, 1.5], [56, 21, 1.5]]) +
+    dots('var(--copper)', [[86, 19, 3], [102, 19, 3.6], [118, 19, 2.6], [132, 19, 3.2]]) +
+    rings('var(--text-faint)', [[26, 48, 3.5], [44, 66, 4.5], [66, 42, 3], [92, 52, 4], [112, 70, 5], [128, 46, 3.2]]) +
+    path('M30 30 v10 M110 30 v10', 'var(--danger)', 1.6),
+  boiling_hierarchical_cu: box(8, 108, 132, 16, 2, PLATE) + '<g ' + CU_FILL + '>' +
+    repeat([[18, 86], [34, 80], [50, 88], [66, 78], [82, 86], [98, 80], [114, 88]], function (r) { return box(r[0], r[1], 8, 108 - r[1], 2, ''); }) + '</g>' +
+    rings('var(--copper)', [[22, 80, 2], [38, 74, 2], [54, 82, 2], [70, 72, 2], [86, 80, 2], [102, 74, 2], [118, 82, 2]]) +
+    rings('var(--accent)', [[30, 54, 3.5], [52, 36, 4.5], [74, 58, 3], [96, 40, 5], [116, 60, 3.2]]),
+  surface_condensation: box(8, 112, 132, 18, 3, PLATE) + repeat([[24, 8], [50, 14], [78, 6], [102, 17], [130, 9]], function (d) {
+    return '<path d="M' + (d[0] - d[1]) + ' 112 A' + d[1] + ' ' + d[1] + ' 0 1 1 ' + (d[0] + d[1]) + ' 112 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8"/>';
+  }) + path('M28 24 v40 m-4 -7 l4 7 4 -7 M74 18 v40 m-4 -7 l4 7 4 -7 M120 24 v40 m-4 -7 l4 7 4 -7', 'var(--text-faint)', 1.6, 'stroke-dasharray="5 4"') +
+    path('M40 134 v10 M74 134 v10 M108 134 v10', 'var(--danger)', 2),
+  droplet_impact: box(8, 112, 132, 18, 3, 'fill="var(--copper-soft)" stroke="var(--copper)" stroke-width="2.3"') +
+    '<path d="M74 14 C87 33 92 41 92 49 A18 18 0 1 1 56 49 C56 41 61 33 74 14Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>' +
+    '<path d="M32 112 Q74 80 116 112 Z" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.2"/>' +
+    path('M74 72 v14 m-4 -5 l4 5 4 -5 M30 100 l-16 -18 M118 100 l16 -18', 'var(--accent)', 1.8) +
+    path('M44 144 v-10 M74 144 v-10 M104 144 v-10', 'var(--danger)', 2),
+  generic_heat: box(10, 52, 34, 46, 5, 'fill="var(--copper-soft)" stroke="var(--danger)" stroke-width="2.3"') + box(58, 36, 36, 78, 6, PLATE) +
+    path('M68 46 v58 M76 46 v58 M84 46 v58', 'var(--copper)', 2.4) + box(108, 52, 34, 46, 5, 'fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="2.3"') +
+    path('M44 75 h12 m-5 -4 l5 4 -5 4', 'var(--danger)', 2) + path('M94 75 h12 m-5 -4 l5 4 -5 4', 'var(--accent)', 2)
+};
+ART.battery_pcm = ART.battery_pcm_foam;
+
+function schematic(type) {
+  var markup = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150" role="img" aria-label="개념도">' +
+    (ART[type] || ART.generic_heat) + '</svg>';
+  return document.importNode(new DOMParser().parseFromString(markup, 'image/svg+xml').documentElement, true);
+}
+
+function figure(p) {
+  var l = p.visual_labels || {};
+  // 설명 줄이 없는 논문(이전 자료)은 태그를 대신 보여주고 수치는 넣지 않는다.
+  var rows = l.material || l.mechanism ? [l.material, l.mechanism].filter(Boolean) : (p.tags || []).slice(0, 3);
+  var type = !p.visual_labels && p.topic === 'other' ? 'generic_heat' : p.visual_type;
+  return h('figure', {}, schematic(type),
+    h('div', {},
+      h('ul', {}, rows.map(function (t) { return h('li', {}, t); })),
+      l.result && l.result !== '원문 확인 필요' ? h('p', { class: 'result' }, l.result) : null),
+    h('figcaption', {}, 'Claude가 그린 개념도 (원문 그림 아님)'));
+}
+
+/* ---------- 카드 ---------- */
+function metric(name, p, key) {
+  var v = p[key + '_value'];
+  var source = p[key + '_source'] || '';
+  if (v === null || v === undefined) return h('li', { title: source }, name + ' 확인 불가');
+  var text = name + ' ' + v + (p[key + '_year'] ? ' (' + p[key + '_year'] + ')' : ' (기준연도 미표기)') +
+    (p[key + '_quartile'] ? ' ' + p[key + '_quartile'] : '');
+  return h('li', {}, link(source, text) || h('span', { title: source }, text));
+}
+
+function toggleSave(slug, on) {
+  call('apiSaveArchive', slug, { saved: on }).then(function () {
+    if (on) S.archive[slug] = S.archive[slug] || { added_at: new Date().toISOString(), note: '', tags: [] };
+    else delete S.archive[slug];
+    toast(on ? '아카이브에 저장했습니다' : '아카이브에서 뺐습니다. 추천 이력에는 남아 있습니다');
+    render();
+  }).catch(function (e) { fail(e); render(); });
+}
+
+function card(slug, extra) {
+  var p = S.papers[slug];
+  if (!p) return null;
+  var section = function (title, body) { return [h('h3', {}, title), h('p', {}, body || '원문 확인 필요')]; };
+  var tags = (p.tags || []).map(function (t) { return h('li', { class: 'tag' }, t); });
+  return h('article', {}, figure(p), h('div', {},
+    h('h2', {}, p.title_ko || p.title_en),
+    h('p', { class: 'en', lang: 'en' }, p.title_en),
+    h('p', { class: 'src' }, h('b', {}, p.journal), ' (' + p.year + ')'),
+    h('p', { class: 'en' }, p.authors),
+    h('ul', { class: 'badges' },
+      h('li', { class: 'free' }, p.access_type + ', ' + p.access_version),
+      metric('IF', p, 'if'), metric('SJR', p, 'sjr'), tags),
+    section('초록', p.abstract_ko),
+    section('핵심 요약', p.summary_ko),
+    h('details', {}, h('summary', {}, '조건, 결과, 적용점 보기'),
+      section('재료와 실험·해석 조건', p.materials_conditions),
+      section('핵심 결과', p.key_results),
+      h('h3', {}, '내 연구에 적용할 점'),
+      h('ul', { class: 'points' }, (p.applicability || []).map(function (a) { return h('li', {}, a); })),
+      section('추천 이유', p.reason)),
+    h('div', { class: 'actions' },
+      link(p.fulltext_url, '원문 보기'),
+      link(p.doi_url, 'DOI ' + p.doi),
+      h('label', {}, h('input', { type: 'checkbox', checked: !!S.archive[slug],
+        onchange: function (e) { toggleSave(slug, e.target.checked); } }), ' 관심 논문 저장')),
+    extra));
+}
+
+function references(week) {
+  var list = week.references || [];
+  if (!list.length) return null;
+  return h('details', {}, h('summary', {}, '참고 후보 ' + list.length + '편 (학교 구독 여부 확인 필요, 추천에는 미포함)'),
+    h('ul', { class: 'points' }, list.map(function (r) {
+      return h('li', {}, link('https://doi.org/' + r.doi, r.title_en), ' ' + r.journal + ' (' + r.year + ')');
+    })),
+    h('p', { class: 'hint' }, (S.settings.school_name || '학교') + ' 도서관 홈페이지의 교외접속에서 직접 로그인해 확인하세요. 이 프로그램은 비밀번호를 묻거나 저장하지 않습니다.'));
+}
+
+/* ---------- 탭 ---------- */
+function viewNow() {
+  var week = S.weeks[0];
+  var st = S.status;
+  var out = [h('div', { class: 'meta' },
+    h('span', {}, '추천 기간 ', h('b', {}, week ? week.period_start + ' ~ ' + week.period_end : '없음')),
+    h('span', {}, '마지막 갱신 ', h('b', {}, when(week && week.generated_at))),
+    h('span', {}, '다음 예정 ', h('b', {}, when(S.nextRunAt))))];
+  if (st.last_run_status === 'failed') {
+    out.push(h('div', { class: 'notice bad', role: 'alert' }, h('b', {}, '마지막 갱신 실패 (' + when(st.last_run_at) + ')'),
+      h('p', {}, (week ? '기존 추천을 그대로 보여줍니다. ' : '') + '사유: ' + (st.last_error || '알 수 없음'))));
+  }
+  if (st.last_run_status === 'running') {
+    out.push(h('div', { class: 'notice' }, '논문을 찾고 확인하는 중입니다. 5~20분 뒤 새로고침하세요.'));
+  }
+  out.push(S.hasApiKey ? h('p', { class: 'actions' }, h('button', { class: 'btn', onclick: function () {
+    call('apiRunNow').then(function (msg) { toast(msg); return load(); }).catch(fail);
+  } }, '지금 갱신')) : importBox());
+  if (!week) return out.concat(h('p', {}, '아직 추천이 없습니다.'));
+  if (week.note) out.push(h('div', { class: 'notice' }, week.note));
+  return out.concat(week.papers.map(function (s) { return card(s); }), references(week));
+}
+
+function importBox() {
+  var input = h('input', { type: 'file', accept: '.json,application/json', onchange: function () {
+    var file = input.files[0];
+    if (!file) return;
+    file.text().then(function (text) { return call('apiImportRun', text); })
+      .then(function (msg) { toast(msg); return load(); }).catch(fail);
+  } });
+  return h('p', { class: 'actions' }, h('label', {}, 'PC에서 만든 추천 파일 가져오기 ', input));
+}
+
+function viewPast() {
+  var weeks = S.weeks.slice(1);
+  if (!weeks.length) return [h('p', {}, '지난 추천이 아직 없습니다. 다음 갱신 후 여기에 쌓입니다.')];
+  return weeks.map(function (w) {
+    var body = h('div', {});
+    var box = h('details', { class: 'week' },
+      h('summary', {}, w.period_start + ' ~ ' + w.period_end + ' 추천 ' + w.papers.length + '편'), body);
+    var open = openWeeks[w.id];
+    var fill = function () {
+      if (body.childNodes.length) return;
+      [w.note ? h('div', { class: 'notice' }, w.note) : null].concat(w.papers.map(function (s) { return card(s); }), references(w))
+        .forEach(function (n) { if (n) body.append(n); });
+    };
+    box.addEventListener('toggle', function () { openWeeks[w.id] = box.open; if (box.open) fill(); });
+    if (open) { box.open = true; fill(); }
+    return box;
+  });
+}
+var openWeeks = {};
+
+function archiveItems() {
+  var q = filter.q.trim().toLowerCase();
+  var items = Object.keys(S.archive).filter(function (slug) {
+    var p = S.papers[slug], a = S.archive[slug];
+    if (!p) return false;
+    var hay = [p.title_ko, p.title_en, p.journal, p.abstract_ko, p.summary_ko, (p.tags || []).join(' '), a.tags.join(' '), a.note]
+      .join(' ').toLowerCase();
+    return (!q || hay.indexOf(q) >= 0) && (!filter.topic || p.topic === filter.topic) &&
+      (!filter.year || String(p.year) === filter.year) &&
+      (!filter.since || new Date(a.added_at) >= new Date(filter.since + 'T00:00:00+09:00'));
+  });
+  var by = {
+    added: function (a, b) { return String(S.archive[b].added_at).localeCompare(S.archive[a].added_at); },
+    oldest: function (a, b) { return String(S.archive[a].added_at).localeCompare(S.archive[b].added_at); },
+    year: function (a, b) { return S.papers[b].year - S.papers[a].year; },
+    if: function (a, b) { return (S.papers[b].if_value || -1) - (S.papers[a].if_value || -1); },
+    title: function (a, b) { return String(S.papers[a].title_ko).localeCompare(S.papers[b].title_ko, 'ko'); }
+  };
+  return items.sort(by[filter.sort]);
+}
+
+function memo(slug) {
+  var a = S.archive[slug];
+  var note = h('textarea', { 'aria-label': '개인 메모', placeholder: '개인 메모' });
+  note.value = a.note;
+  var tags = h('input', { 'aria-label': '내 태그 (쉼표로 구분)', placeholder: '내 태그 (쉼표로 구분)' });
+  tags.value = a.tags.join(', ');
+  return h('div', { class: 'memo' }, note, tags, h('div', {}, h('button', { class: 'btn', onclick: function () {
+    var patch = { note: note.value, tags: tags.value.split(',').map(function (t) { return t.trim(); }).filter(Boolean) };
+    call('apiSaveArchive', slug, patch).then(function () {
+      a.note = patch.note; a.tags = patch.tags; toast('메모와 태그를 저장했습니다');
+    }).catch(fail);
+  } }, '메모와 태그 저장')));
+}
+
+function viewArchive() {
+  var list = h('div', {});
+  var draw = function () {
+    var items = archiveItems();
+    list.replaceChildren.apply(list, items.length ? items.map(function (s) { return card(s, memo(s)); }) :
+      [h('p', {}, Object.keys(S.archive).length ? '조건에 맞는 논문이 없습니다.' : '저장한 논문이 없습니다. 추천 카드의 "관심 논문 저장"을 체크하세요.')]);
+  };
+  var select = function (key, label, options) {
+    var el = h('select', { 'aria-label': label, onchange: function (e) { filter[key] = e.target.value; draw(); } },
+      options.map(function (o) { return h('option', { value: o[0] }, o[1]); }));
+    el.value = filter[key];
+    return el;
+  };
+  var years = Array.from(new Set(Object.keys(S.archive).map(function (s) { return S.papers[s] && S.papers[s].year; })))
+    .filter(Boolean).sort().reverse();
+  var search = h('input', { type: 'search', 'aria-label': '제목, 저널, 키워드 검색', placeholder: '제목, 저널, 키워드 검색',
+    oninput: function (e) { filter.q = e.target.value; draw(); } });
+  search.value = filter.q;
+  var since = h('input', { type: 'date', onchange: function (e) { filter.since = e.target.value; draw(); } });
+  since.value = filter.since;
+  draw();
+  return [h('div', { class: 'filters' }, search,
+    select('topic', '주제', [['', '모든 주제']].concat(S.topics.map(function (t) { return [t.id, t.name]; }))),
+    select('year', '출판 연도', [['', '모든 연도']].concat(years.map(function (y) { return [String(y), y + '년']; }))),
+    h('label', {}, '저장일 이후', since),
+    select('sort', '정렬', [['added', '최근 저장순'], ['oldest', '오래된 저장순'], ['year', '출판 연도순'], ['if', 'IF순'], ['title', '제목순']])),
+    list];
+}
+
+function viewSettings() {
+  var s = S.settings;
+  var boxes = S.topics.map(function (t, i) {
+    return h('label', {}, h('input', { type: 'checkbox', name: 'topic', value: t.id, checked: s.topics.indexOf(t.id) >= 0 }),
+      ' ' + (i + 1) + '순위 ' + t.name);
+  });
+  var years = h('input', { type: 'number', min: 1, max: 10, value: s.search_window_years, id: 'years' });
+  var day = h('select', { 'aria-label': '요일' }, WEEKDAYS.map(function (d, i) { return h('option', { value: i + 1 }, d + '요일'); }));
+  day.value = s.weekday;
+  var hour = h('select', { 'aria-label': '시각' }, Array.from({ length: 24 }, function (_, i) {
+    return h('option', { value: i }, String(i).padStart(2, '0') + ':00');
+  }));
+  hour.value = s.hour;
+  var school = h('input', { value: s.school_name, id: 'school', maxlength: 60 });
+  var form = h('form', { class: 'settings', onsubmit: function (e) {
+    e.preventDefault();
+    var next = {
+      topics: Array.from(form.querySelectorAll('input[name=topic]:checked')).map(function (c) { return c.value; }),
+      search_window_years: Number(years.value), weekday: Number(day.value), hour: Number(hour.value), school_name: school.value
+    };
+    call('apiSaveSettings', next).then(function () { toast('설정을 저장했습니다'); return load(); }).catch(fail);
+  } },
+    h('fieldset', {}, h('legend', {}, '관심 주제'), boxes),
+    h('fieldset', {}, h('legend', {}, '검색 기간'), h('label', {}, '최근 ', years, ' 년')),
+    h('fieldset', {}, h('legend', {}, '추천 갱신 시각 (한국 시간)'), h('div', { class: 'actions' }, day, hour),
+      h('span', { class: 'hint' }, '예정 시각부터 15분 안에 시작합니다.')),
+    h('fieldset', {}, h('legend', {}, '학교명'), school,
+      h('span', { class: 'hint' }, '도서관 구독 확인을 안내할 때 씁니다. 구독 여부는 자동 판정하지 않으며, 비밀번호는 입력받지 않습니다.')),
+    h('div', {}, h('button', { class: 'btn primary', type: 'submit' }, '설정 저장')));
+  return [form];
+}
+
+function render() {
+  var nav = document.getElementById('tabs');
+  nav.replaceChildren.apply(nav, TABS.map(function (t) {
+    return h('button', { role: 'tab', type: 'button', 'aria-selected': tab === t[0] ? 'true' : 'false',
+      onclick: function () { tab = t[0]; render(); } },
+      t[1] + (t[0] === 'archive' ? ' ' + Object.keys(S.archive).length : ''));
+  }));
+  var view = { now: viewNow, past: viewPast, archive: viewArchive, settings: viewSettings }[tab]();
+  var main = document.getElementById('main');
+  main.replaceChildren.apply(main, view.filter(Boolean));
+}
+
+function load() {
+  return call('apiGetState').then(function (data) { S = data; render(); });
+}
+
+load().catch(function (e) {
+  document.getElementById('main').textContent = '데이터를 불러오지 못했습니다. 새로고침하세요. (' + (e.message || e) + ')';
+});
+</script>
+</body>
+</html>
